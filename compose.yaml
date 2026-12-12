@@ -1,0 +1,47 @@
+services:
+  app:
+    build: .
+    ports:
+      - "80:80"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/db_gallery?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+      SPRING_DATASOURCE_PASSWORD: secret
+      SPRING_FLYWAY_URL: jdbc:mysql://mysql:3306/db_gallery?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+      SPRING_FLYWAY_PASSWORD: secret
+      SPRING_DATA_REDIS_HOST: redis
+      # Custom variables
+      BASE_PATH: ${BASE_PATH:?BASE_PATH must be set on your host or in .env}
+      VOLUME_PATH: ${VOLUME_PATH:-/images}
+      OUTBOUND_IP_ADDRESS: ${OUTBOUND_IP_ADDRESS}
+      CHECKFOLDER: ${CHECKFOLDER:-true}
+    volumes:
+      - type: bind
+        source: ${BASE_PATH:?BASE_PATH must be set on your host or in .env}
+        target: ${VOLUME_PATH:-/images}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: db_gallery
+      MYSQL_USER: gallery_user
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: rootpassword
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  mysql-data:
