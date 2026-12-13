@@ -5,9 +5,8 @@ services:
       - "80:80"
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/db_gallery?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+      MYSQL_HOST: mysql
       SPRING_DATASOURCE_PASSWORD: secret
-      SPRING_FLYWAY_URL: jdbc:mysql://mysql:3306/db_gallery?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
       SPRING_FLYWAY_PASSWORD: secret
       SPRING_DATA_REDIS_HOST: redis
       # Custom variables
@@ -28,12 +27,12 @@ services:
   mysql:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: db_gallery
       MYSQL_USER: gallery_user
       MYSQL_PASSWORD: secret
       MYSQL_ROOT_PASSWORD: rootpassword
     volumes:
       - mysql-data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 5s
