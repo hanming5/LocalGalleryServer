@@ -41,7 +41,7 @@ dependencies {
     implementation("com.github.usefulness:webp-imageio:0.10.2")
 
 	// Database migration helper
-	implementation("org.flywaydb:flyway-core")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
 	implementation("org.flywaydb:flyway-mysql")
 
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1")
